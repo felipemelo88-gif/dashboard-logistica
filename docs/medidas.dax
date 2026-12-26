@@ -1,0 +1,64 @@
+[Receita Bruta] =
+SUM(fPedidos[ValorFrete])
+
+[Custo Total] =
+SUM(fCustos[CustoTotal])
+
+[Resultado] =
+[Receita Bruta]-[Custo Total]
+
+[% Margem] =
+DIVIDE([Resultado],[Receita Bruta])
+
+[% Margem LY] =
+CALCULATE(//Utilizei essa função para filtrar meu calculo
+    [% Margem],// Reaproveitei a medida margem para comparar com o ano anterior
+    SAMEPERIODLASTYEAR( //Utilizei essa função para atualizar o cenário atual com o ano anterior
+        dCalendario[Date]//Selecionei a coluna date da minha tabela calendario
+        )
+        )
+
+[QTD Pedidos] =
+COUNTROWS(fPedidos)
+
+[Ticket Medio] =
+DIVIDE([Receita Bruta], [QTD Pedidos])
+
+[Order Cycle Time] =
+AVERAGEX(
+    fPedidos,
+    (DATEDIFF(
+        [DataPedido],
+         [DataEntrega],
+          DAY)))
+
+[%In Full] =
+VAR QTD_InFull = 
+    CALCULATE([QTD Pedidos], fPedidos[OcorrenciaDevolucao]=0)
+        RETURN
+        DIVIDE(QTD_InFull, [QTD Pedidos])
+
+[Pedidos com Ocorrencia] =
+CALCULATE([QTD Pedidos],fPedidos[OcorrenciaDevolucao]<>0)
+
+[Ontime] =
+CALCULATE([QTD Pedidos], fPedidos[Ontime] = "Dentro do Prazo")
+
+[Fora do Prazo] =
+CALCULATE([QTD Pedidos], fPedidos[Ontime] = "Fora do Prazo")
+
+[%Ontime] =
+DIVIDE([Ontime],[QTD Pedidos])
+
+[%OTIF] =
+[%In Full]*[%Ontime]
+
+[%Otif comp] =
+1-[%OTIF]
+
+[%Ontime comp] =
+1-[%Ontime]
+
+[%Infull comp] =
+1- [%In Full]
+
